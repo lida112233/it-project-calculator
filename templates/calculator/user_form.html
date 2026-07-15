@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}{% if user_obj %}Редактирование пользователя{% else %}Новый пользователь{% endif %}{% endblock %}
+{% block content %}
+
+<h3>{% if user_obj %}Редактирование пользователя{% else %}Новый пользователь{% endif %}</h3>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-md-4">
+        <label class="form-label">Логин</label>
+        <input type="text" name="username" class="form-control" required
+               value="{{ user_obj.username|default:'' }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Пароль {% if user_obj %}(оставьте пустым, чтобы не менять){% endif %}</label>
+        <input type="password" name="password" class="form-control" {% if not user_obj %}required{% endif %}>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ user_obj.email|default:'' }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Фамилия</label>
+        <input type="text" name="last_name" class="form-control" value="{{ user_obj.last_name|default:'' }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Имя</label>
+        <input type="text" name="first_name" class="form-control" value="{{ user_obj.first_name|default:'' }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Должность</label>
+        <input type="text" name="position" class="form-control" value="{{ profile.position|default:'' }}">
+    </div>
+
+    <!-- Роли -->
+    <div class="col-12 mt-3">
+        <h5>Роли</h5>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="roles" value="admin"
+                   id="role_admin" {% if profile and 'admin' in profile.roles %}checked{% endif %}>
+            <label class="form-check-label" for="role_admin">Администратор</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="roles" value="commercial_director"
+                   id="role_comdir" {% if profile and 'commercial_director' in profile.roles %}checked{% endif %}>
+            <label class="form-check-label" for="role_comdir">Коммерческий директор</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="roles" value="accountant"
+                   id="role_accountant" {% if profile and 'accountant' in profile.roles %}checked{% endif %}>
+            <label class="form-check-label" for="role_accountant">Бухгалтер</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="roles" value="hr"
+                   id="role_hr" {% if profile and 'hr' in profile.roles %}checked{% endif %}>
+            <label class="form-check-label" for="role_hr">Кадровик</label>
+        </div>
+    </div>
+
+    <!-- Рабочие области -->
+    <div class="col-12 mt-3">
+        <h5>Рабочие области</h5>
+        <table class="table table-bordered" id="workspaces-table">
+            <thead class="table-light">
+                <tr>
+                    <th>Рабочая область</th>
+                    <th>Права</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="workspaces-body">
+                {% if user_obj %}
+                    {% for membership in user_obj.memberships.all %}
+                    <tr>
+                        <td>
+                            <select name="workspace_ids" class="form-select">
+                                {% for ws in workspaces %}
+                                <option value="{{ ws.id }}" {% if ws.id == membership.workspace_id %}selected{% endif %}>{{ ws.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <select name="workspace_permissions" class="form-select">
+                                <option value="view" {% if membership.permission == 'view' %}selected{% endif %}>Просмотр</option>
+                                <option value="edit" {% if membership.permission == 'edit' %}selected{% endif %}>Редактирование</option>
+                            </select>
+                        </td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">🗑</button></td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addWorkspaceRow()">Добавить область</button>
+    </div>
+
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'user_list' %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+<script>
+function addWorkspaceRow() {
+    const tbody = document.getElementById('workspaces-body');
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td>
+            <select name="workspace_ids" class="form-select">
+                <option value="">— Выберите —</option>
+                {% for ws in workspaces %}
+                <option value="{{ ws.id }}">{{ ws.name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td>
+            <select name="workspace_permissions" class="form-select">
+                <option value="view">Просмотр</option>
+                <option value="edit">Редактирование</option>
+            </select>
+        </td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">🗑</button></td>
+    `;
+    tbody.appendChild(row);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Новый проект{% endblock %}
+{% block content %}
+
+<h3>Новый проект</h3>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-md-8">
+        <label class="form-label">Название</label>
+        {{ form.name }}
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Дата начала</label>
+        {{ form.start_date }}
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Дата окончания</label>
+        {{ form.end_date }}
+    </div>
+    <div class="col-12">
+        <label class="form-label">Описание</label>
+        {{ form.description }}
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Заказчик</label>
+        {{ form.customer }}
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Налоговая ставка, %</label>
+        {{ form.tax_rate }}
+    </div>
+    <div class="col-12">
+        <label class="form-label">Техническое задание</label>
+        {{ form.technical_task }}
+    </div>
+
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'project_list' %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+{% endblock %}

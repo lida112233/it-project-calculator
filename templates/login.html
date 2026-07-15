@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container">
+        <div class="row justify-content-center min-vh-100 align-items-center">
+            <div class="col-md-4">
+
+                <!-- Заголовок -->
+                <h3 class="text-center mb-4">Вход в систему</h3>
+
+                <!-- Форма входа -->
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Поле Логин -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Логин</label>
+                        <input type="text" name="username" id="id_username"
+                               class="form-control" required autofocus>
+                    </div>
+
+                    <!-- Поле Пароль -->
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Пароль</label>
+                        <input type="password" name="password" id="id_password"
+                               class="form-control" required>
+                    </div>
+
+                    <!-- Кнопка Войти -->
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+
+                    <!-- Ошибки (неверный логин/пароль) -->
+                    {% if form.errors %}
+                        <div class="alert alert-danger mt-3">
+                            Неверный логин или пароль
+                        </div>
+                    {% endif %}
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Редактирование оборудования{% else %}Новое оборудование{% endif %}{% endblock %}
+{% block content %}
+
+<h3>
+    {% if form.instance.pk %}Редактирование оборудования{% else %}Новое оборудование{% endif %}
+</h3>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-md-6">
+        <label class="form-label">Название</label>
+        {{ form.name }}
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Тип</label>
+        {{ form.equipment_type }}
+    </div>
+    <div class="col-12">
+        <label class="form-label">Описание</label>
+        {{ form.description }}
+    </div>
+    <div class="col-md-4" id="field_rent_cost">
+        <label class="form-label">Мин. стоимость аренды, руб</label>
+        {{ form.min_rent_cost }}
+        <small class="text-muted">Ниже этой цены нельзя установить стоимость услуги</small>
+    </div>
+
+    <!-- услуги оборудования -->
+    <div class="col-12 mt-4">
+        <h5>Услуги оборудования</h5>
+        <table class="table table-bordered" id="services-table">
+            <thead class="table-light">
+                <tr>
+                    <th>Название услуги</th>
+                    <th>Единица измерения</th>
+                    <th>Цена за единицу, руб</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="services-body">
+                {% if services %}
+                    {% for service in services %}
+                    <tr>
+                        <td><input type="text" name="service_name" class="form-control" value="{{ service.name }}"></td>
+                        <td>
+                            <select name="service_unit" class="form-select">
+                                <option value="hour" {% if service.unit == 'hour' %}selected{% endif %}>Часы</option>
+                                <option value="day" {% if service.unit == 'day' %}selected{% endif %}>Дни</option>
+                                <option value="fixed" {% if service.unit == 'fixed' %}selected{% endif %}>Полная стоимость</option>
+                            </select>
+                        </td>
+                        <td><input type="number" name="service_price" class="form-control" value="{{ service.price_per_unit }}" required></td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">🗑</button></td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addServiceRow()">+ Добавить услугу</button>
+    </div>
+
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'equipment_list' %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+<script>
+function addServiceRow() {
+    const tbody = document.getElementById('services-body');
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td><input type="text" name="service_name" class="form-control"></td>
+        <td>
+            <select name="service_unit" class="form-select">
+                <option value="hour">Часы</option>
+                <option value="day">Дни</option>
+                <option value="fixed">Полная стоимость</option>
+            </select>
+        </td>
+        <td><input type="number" name="service_price" class="form-control" required></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">🗑</button></td>
+    `;
+    tbody.appendChild(row);
+}
+
+function toggleRentCost() {
+    const type = document.getElementById('id_equipment_type').value;
+    const rentBlock = document.getElementById('field_rent_cost');
+    
+    if (type === 'rent') {
+        rentBlock.style.display = '';
+    } else {
+        rentBlock.style.display = 'none';
+    }
+}
+document.addEventListener('DOMContentLoaded', toggleRentCost);
+</script>
+
+{% endblock %}

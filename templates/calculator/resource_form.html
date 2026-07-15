@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Добавить ресурс{% endblock %}
+{% block content %}
+
+<h3>
+    {% if resource %}Редактировать ресурс в проекте «{{ project.name }}»{% else %}Добавить ресурс в проект «{{ project.name }}»{% endif %}
+
+</h3>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <!-- Название -->
+    <div class="col-md-6">
+        <label class="form-label">Название для документов</label>
+        <input type="text" name="name" class="form-control" required
+               value="{{ resource.name|default:'' }}">
+    </div>
+
+    <!-- Тип ресурса -->
+    <div class="col-md-3">
+        <label class="form-label">Тип ресурса</label>
+        <select name="resource_type" id="resource_type" class="form-select" required
+                onchange="loadServices()">
+            <option value="">— Выберите тип —</option>
+            <option value="staff" {% if resource.resource_type == 'staff' %}selected{% endif %}>Сотрудник</option>
+            <option value="contractor" {% if resource.resource_type == 'contractor' %}selected{% endif %}>Исполнитель</option>
+            <option value="equipment" {% if resource.resource_type == 'equipment' %}selected{% endif %}>Оборудование</option>
+        </select>
+    </div>
+
+    <!-- Услуга -->
+    <div class="col-md-3">
+        <label class="form-label">Услуга</label>
+        <select name="service_id" id="service_id" class="form-select" required
+                onchange="fillUnit()" disabled>
+            <option value="">— Сначала выберите тип —</option>
+        </select>
+    </div>
+
+    <!-- Количество -->
+    <div class="col-md-3">
+        <label class="form-label">Количество</label>
+        <input type="number" name="quantity" id="quantity" class="form-control"
+               value="{{ resource.quantity|default:'' }}"
+               step="0.5" required>
+    </div>
+
+    <!-- Единица измерения -->
+    <div class="col-md-2">
+        <label class="form-label">Единица измерения</label>
+        <input type="text" id="unit_display" class="form-control" readonly>
+    </div>
+
+    <!-- Даты -->
+    <div class="col-md-3">
+        <label class="form-label">Дата начала</label>
+        <input type="date" name="start_date" class="form-control" required
+               value="{{ resource.start_date|date:'Y-m-d'|default:'' }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Дата окончания</label>
+        <input type="date" name="end_date" class="form-control" required
+               value="{{ resource.end_date|date:'Y-m-d'|default:'' }}">
+    </div>
+
+    <!-- Маржинальность -->
+    <div class="col-md-3">
+        <label class="form-label">Маржинальность, %</label>
+        <input type="number" name="margin_percent" class="form-control"
+               value="{{ resource.margin_percent|default:'0' }}"
+               step="0.1" required>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'project_detail' project.id %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+
+<script>
+    // При изменении типа ресурса — загружаем услуги
+    async function loadServices() {
+        const type = document.getElementById('resource_type').value;
+        const serviceSelect = document.getElementById('service_id');
+
+        if (!type) {
+            serviceSelect.innerHTML = '<option value="">— Сначала выберите тип —</option>';
+            serviceSelect.disabled = true;
+            document.getElementById('unit_display').value = '';
+            return;
+        }
+
+        // Отправляем AJAX-запрос
+        const response = await fetch(`/api/services/?type=${type}`);
+        const services = await response.json();
+
+        // Заполняем выпадающий список
+        serviceSelect.innerHTML = '<option value="">— Выберите услугу —</option>';
+        services.forEach(s => {
+            serviceSelect.innerHTML += `<option value="${s.id}" data-unit="${s.unit_display}">${s.name} (${s.price} руб/${s.unit_display})</option>`;
+        });
+        serviceSelect.disabled = false;
+        document.getElementById('unit_display').value = '';
+    }
+
+    // При выборе услуги — заполняем единицу измерения
+    function fillUnit() {
+        const serviceSelect = document.getElementById('service_id');
+        const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+        const unit = selectedOption.getAttribute('data-unit') || '';
+        document.getElementById('unit_display').value = unit;
+    }
+</script>
+
+{% endblock %}

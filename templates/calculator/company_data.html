@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Данные компании{% endblock %}
+{% block content %}
+
+<h3>Данные компании</h3>
+
+<form method="post" enctype="multipart/form-data" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-md-6">
+        <label class="form-label">Название компании</label>
+        <input type="text" name="name" class="form-control" required
+               value="{{ company.name|default:'' }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">ФИО руководителя</label>
+        <input type="text" name="director_full_name" class="form-control" required
+               value="{{ company.director_full_name|default:'' }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Должность руководителя</label>
+        <input type="text" name="director_position" class="form-control" required
+               value="{{ company.director_position|default:'' }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Контактный телефон</label>
+        <input type="text" name="contact_phone" class="form-control" required
+               value="{{ company.contact_phone|default:'' }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Контактный email</label>
+        <input type="email" name="contact_email" class="form-control" required
+               value="{{ company.contact_email|default:'' }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Логотип</label>
+        <input type="file" name="logo" class="form-control">
+        {% if company.logo %}
+        <small>Текущий: <a href="{{ company.logo.url }}" target="_blank">{{ company.logo.name }}</a></small>
+        {% endif %}
+    </div>
+
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+    </div>
+</form>
+
+{% endblock %}

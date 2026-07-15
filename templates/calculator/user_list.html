@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+
+<h3>Пользователи</h3>
+
+<a href="{% url 'user_create' %}" class="btn btn-success mb-3">Создать пользователя</a>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ФИО</th>
+            <th>Email</th>
+            <th>Должность</th>
+            <th>Роли</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.get_full_name }}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>{{ u.profile.position|default:"—" }}</td>
+            <td>
+                {% if u.is_superuser %}
+                    <span class="badge bg-danger">Суперпользователь</span>
+                {% elif u.profile.roles %}
+                    {% for role in u.profile.roles %}
+                        <span class="badge bg-secondary">{{ role }}</span>
+                    {% endfor %}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'user_edit' u.id %}" class="btn btn-sm btn-outline-warning">✏</a>
+                {% if u != request.user %}
+                <a href="{% url 'user_delete' u.id %}" class="btn btn-sm btn-outline-danger"
+                   onclick="return confirm('Удалить пользователя?')">🗑</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">Нет пользователей</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

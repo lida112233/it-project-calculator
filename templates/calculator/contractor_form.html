@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Редактирование исполнителя{% else %}Новый исполнитель{% endif %}{% endblock %}
+{% block content %}
+
+<h3>
+    {% if form.instance.pk %}Редактирование исполнителя{% else %}Новый исполнитель{% endif %}
+</h3>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-md-4">
+        <label class="form-label">Фамилия</label>
+        {{ form.last_name }}
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Имя</label>
+        {{ form.first_name }}
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Отчество</label>
+        {{ form.middle_name }}
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Тип оформления</label>
+        {{ form.contractor_type }}
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Налоговая ставка, %</label>
+        {{ form.tax_rate }}
+        <small class="text-muted">Для НПД = 0, для ГПХ вручную</small>
+    </div>
+
+    <!-- УСЛУГИ ИСПОЛНИТЕЛЯ -->
+    <div class="col-12 mt-4">
+        <h5>Услуги исполнителя</h5>
+        <table class="table table-bordered" id="services-table">
+            <thead class="table-light">
+                <tr>
+                    <th>Название услуги</th>
+                    <th>Единица измерения</th>
+                    <th>Цена за единицу, руб</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="services-body">
+                {% if services %}
+                    {% for service in services %}
+                    <tr>
+                        <td><input type="text" name="service_name" class="form-control" value="{{ service.name }}"></td>
+                        <td>
+                            <select name="service_unit" class="form-select">
+                                <option value="hour" {% if service.unit == 'hour' %}selected{% endif %}>Часы</option>
+                                <option value="day" {% if service.unit == 'day' %}selected{% endif %}>Дни</option>
+                                <option value="fixed" {% if service.unit == 'fixed' %}selected{% endif %}>Полная стоимость</option>
+                            </select>
+                        </td>
+                        <td><input type="number" name="service_price" class="form-control" value="{{ service.price_per_unit }}" required></td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">🗑</button></td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addServiceRow()">Добавить услугу</button>
+    </div>
+
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'contractor_list' %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+<script>
+function addServiceRow() {
+    const tbody = document.getElementById('services-body');
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td><input type="text" name="service_name" class="form-control"></td>
+        <td>
+            <select name="service_unit" class="form-select">
+                <option value="hour">Часы</option>
+                <option value="day">Дни</option>
+                <option value="fixed">Полная стоимость</option>
+            </select>
+        </td>
+        <td><input type="number" name="service_price" class="form-control" required></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">🗑</button></td>
+    `;
+    tbody.appendChild(row);
+}
+
+function toggleTaxRate() {
+    const type = document.getElementById('id_contractor_type').value;
+    const taxInput = document.getElementById('id_tax_rate');
+    
+    if (type === 'npd') {
+        taxInput.value = '0';
+        taxInput.setAttribute('readonly', true);
+    } else {
+        taxInput.removeAttribute('readonly');
+    }
+}
+document.addEventListener('DOMContentLoaded', toggleTaxRate);
+</script>
+
+{% endblock %}

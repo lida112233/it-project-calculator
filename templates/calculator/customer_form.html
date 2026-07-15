@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}
+    {% if form.instance.pk %}Редактирование заказчика{% else %}Новый заказчик{% endif %}
+{% endblock %}
+{% block content %}
+
+<h3>
+    {% if form.instance.pk %}
+        Редактирование заказчика
+    {% else %}
+        Новый заказчик
+    {% endif %}
+</h3>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <!-- Тип заказчика -->
+    <div class="col-md-4">
+        <label for="id_customer_type" class="form-label">Тип заказчика</label>
+        {{ form.customer_type }}
+    </div>
+
+    <!-- ИНН -->
+    <div class="col-md-4">
+        <label for="id_inn" class="form-label">ИНН</label>
+        {{ form.inn }}
+    </div>
+
+    <!-- Название организации (для ИП и Юрлиц) -->
+    <div class="col-md-6" id="field_company_name">
+        <label for="id_company_name" class="form-label">Название организации</label>
+        {{ form.company_name }}
+    </div>
+
+    <!-- ФИО руководителя (только для Юрлиц) -->
+    <div class="col-md-6" id="field_director">
+        <label for="id_director_full_name" class="form-label">ФИО руководителя</label>
+        {{ form.director_full_name }}
+    </div>
+
+    <!-- ФИО (только для Физлиц) -->
+    <div class="col-md-6" id="field_fullname">
+        <label for="id_full_name" class="form-label">ФИО</label>
+        {{ form.full_name }}
+    </div>
+
+    <!-- Email -->
+    <div class="col-md-6">
+        <label for="id_email" class="form-label">Email</label>
+        {{ form.email }}
+    </div>
+
+    <!-- Телефон -->
+    <div class="col-md-6">
+        <label for="id_phone" class="form-label">Телефон</label>
+        {{ form.phone }}
+    </div>
+
+    <!-- Кнопки -->
+    <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'customer_list' %}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+<!-- JavaScript для переключения полей -->
+<script>
+// Функция, которая прячет/показывает поля в зависимости от типа
+function toggleCustomerFields() {
+    const type = document.getElementById('id_customer_type').value;
+
+    // Получаем блоки полей
+    const companyBlock = document.getElementById('field_company_name');
+    const directorBlock = document.getElementById('field_director');
+    const fullnameBlock = document.getElementById('field_fullname');
+
+    if (type === 'individual') {
+        // Физлицо: только ФИО
+        companyBlock.style.display = 'none';
+        directorBlock.style.display = 'none';
+        fullnameBlock.style.display = '';
+    } else if (type === 'entrepreneur') {
+        // ИП: Название, без ФИО руководителя и без ФИО
+        companyBlock.style.display = '';
+        directorBlock.style.display = 'none';
+        fullnameBlock.style.display = 'none';
+    } else if (type === 'legal') {
+        // Юрлицо: Название + ФИО руководителя
+        companyBlock.style.display = '';
+        directorBlock.style.display = '';
+        fullnameBlock.style.display = 'none';
+    }
+}
+
+// Запускаем при загрузке страницы (чтобы поля скрылись сразу)
+document.addEventListener('DOMContentLoaded', toggleCustomerFields);
+</script>
+
+{% endblock %}
